@@ -138,7 +138,7 @@ onMounted(() => {
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-      <UCard class="border border-default overflow-hidden" :ui="{ body: 'p-0 overflow-x-auto' }">
+      <UCard class="border border-default overflow-hidden" :ui="{ body: 'p-0 max-h-80 overflow-auto' }">
         <template #header>
           <div class="flex items-center justify-between gap-3">
             <span class="text-sm font-bold text-highlighted">Productos más vendidos</span>
@@ -146,7 +146,7 @@ onMounted(() => {
           </div>
         </template>
         <table class="w-full text-sm">
-          <thead class="bg-elevated/60 text-muted text-xs uppercase tracking-wider">
+          <thead class="sticky top-0 z-10 bg-elevated text-muted text-xs uppercase tracking-wider">
             <tr>
               <th class="text-left font-semibold px-4 py-2.5">Producto</th>
               <th class="text-right font-semibold px-4 py-2.5">Cantidad</th>
@@ -170,7 +170,7 @@ onMounted(() => {
         </table>
       </UCard>
 
-      <UCard class="border border-default overflow-hidden" :ui="{ body: 'p-0 overflow-x-auto' }">
+      <UCard class="border border-default overflow-hidden" :ui="{ body: 'p-0 max-h-80 overflow-auto' }">
         <template #header>
           <div class="flex items-center justify-between gap-3">
             <span class="text-sm font-bold text-highlighted">Ventas por día</span>
@@ -178,7 +178,7 @@ onMounted(() => {
           </div>
         </template>
         <table class="w-full text-sm">
-          <thead class="bg-elevated/60 text-muted text-xs uppercase tracking-wider">
+          <thead class="sticky top-0 z-10 bg-elevated text-muted text-xs uppercase tracking-wider">
             <tr>
               <th class="text-left font-semibold px-4 py-2.5">Fecha</th>
               <th class="text-right font-semibold px-4 py-2.5">Ventas</th>
@@ -198,7 +198,7 @@ onMounted(() => {
         </table>
       </UCard>
 
-      <UCard class="border border-default overflow-hidden" :ui="{ body: 'p-0 overflow-x-auto' }">
+      <UCard class="border border-default overflow-hidden" :ui="{ body: 'p-0 max-h-80 overflow-auto' }">
         <template #header>
           <div class="flex items-center justify-between gap-3">
             <span class="text-sm font-bold text-highlighted">Compras por proveedor</span>
@@ -206,7 +206,7 @@ onMounted(() => {
           </div>
         </template>
         <table class="w-full text-sm">
-          <thead class="bg-elevated/60 text-muted text-xs uppercase tracking-wider">
+          <thead class="sticky top-0 z-10 bg-elevated text-muted text-xs uppercase tracking-wider">
             <tr>
               <th class="text-left font-semibold px-4 py-2.5">Proveedor</th>
               <th class="text-right font-semibold px-4 py-2.5">Compras</th>
@@ -226,7 +226,7 @@ onMounted(() => {
         </table>
       </UCard>
 
-      <UCard class="border border-default overflow-hidden" :ui="{ body: 'p-0 overflow-x-auto' }">
+      <UCard class="border border-default overflow-hidden" :ui="{ body: 'p-0 max-h-80 overflow-auto' }">
         <template #header>
           <div class="flex items-center justify-between gap-3">
             <span class="text-sm font-bold text-highlighted">Compras por insumo</span>
@@ -234,7 +234,7 @@ onMounted(() => {
           </div>
         </template>
         <table class="w-full text-sm">
-          <thead class="bg-elevated/60 text-muted text-xs uppercase tracking-wider">
+          <thead class="sticky top-0 z-10 bg-elevated text-muted text-xs uppercase tracking-wider">
             <tr>
               <th class="text-left font-semibold px-4 py-2.5">Insumo</th>
               <th class="text-right font-semibold px-4 py-2.5">Cantidad</th>
