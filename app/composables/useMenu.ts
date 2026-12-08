@@ -4,11 +4,68 @@ import { usePermisosStore } from '~/stores/permisos.store'
 
 const CONFIG_ROOT = '/configuracion'
 const FALLBACK_ICON = 'i-lucide-layout-dashboard'
-const MAIN_ORDER = ['/dashboard', '/transacciones', '/deudas', '/finanzas', '/ordenes', '/inventario', '/reportes', '/configuracion', '/presupuestos', '/cuentas', '/ventas', '/compras', '/produccion', '/productos', '/insumos', '/proveedores', '/analiticas']
+
+/**
+ * Orden visual de las pantallas, espejo del seed del backend
+ * (`src/database/seeds/data/inicio.ts`). El JWT de permisos no incluye
+ * `order`, así que el orden se conserva aquí.
+ */
+const SCREEN_ORDER: Record<string, number> = {
+  '/finanzas': 10,
+  '/dashboard': 20,
+  '/transacciones': 30,
+  '/presupuestos': 40,
+  '/presupuestos/[id]': 41,
+  '/presupuestos/calendario': 42,
+  '/cuentas': 50,
+  '/categorias': 60,
+  '/metas-ahorro': 70,
+  '/deudas': 80,
+  '/reportes': 90,
+  '/reportes/analiticas': 91,
+  '/reportes/presupuestos': 92,
+  '/reportes/negocio': 93,
+  '/reportes/resultados': 94,
+  '/ordenes': 100,
+  '/ventas': 110,
+  '/compras': 120,
+  '/inventario': 130,
+  '/productos': 131,
+  '/insumos': 132,
+  '/proveedores': 133,
+  '/produccion': 134,
+  '/configuracion': 200,
+  '/configuracion/usuarios': 210,
+  '/configuracion/roles': 220,
+  '/configuracion/pantallas': 230,
+  '/configuracion/permisos': 240,
+  '/configuracion/notificaciones': 250,
+}
+
+/**
+ * Módulos cuya pantalla raíz tiene contenido propio. Se exponen como una
+ * opción más dentro del submenú (el módulo en sí sigue sin ser seleccionable).
+ */
+const MODULE_HOME: Record<string, { label: string, icon: string }> = {
+  '/reportes': { label: 'Resumen', icon: 'i-lucide-layout-dashboard' },
+  '/inventario': { label: 'Inventario general', icon: 'i-lucide-boxes' },
+}
 
 function normalizePath(p: string | null | undefined): string {
   const s = (p ?? '').trim()
   return s.length > 1 && s.endsWith('/') ? s.slice(0, -1) : s
+}
+
+function screenOrder(path: string | null | undefined): number {
+  return SCREEN_ORDER[normalizePath(path)] ?? 9999
+}
+
+function byScreenOrder(
+  a: { path: string | null, screen: string | null },
+  b: { path: string | null, screen: string | null },
+): number {
+  return screenOrder(a.path) - screenOrder(b.path)
+    || (a.screen ?? '').localeCompare(b.screen ?? '')
 }
 
 function normalizeIcon(icon: string | null | undefined): string {
@@ -31,13 +88,14 @@ export const useMenu = () => {
   const route = useRoute()
 
   /**
-   * Menú principal en árbol: cada pantalla padre trae en `children` sus
-   * pantallas hijas (por `parentId` o por prefijo de ruta, ej.
+   * Menú principal en árbol: cada módulo/pantalla padre trae en `children`
+   * sus pantallas hijas (por `parentId` o por prefijo de ruta, ej.
    * `/presupuestos/calendario` bajo `/presupuestos`). Las rutas dinámicas
    * (`/presupuestos/[id]`) se excluyen porque no son navegables.
    * Cada hija se asigna solo a su ancestro más cercano para no duplicarla
-   * como entrada propia. El padre conserva su `to` (navega a su página) y el
-   * chevron despliega las hijas (dropmenu).
+   * como entrada propia. El padre con hijas es solo un agrupador: se marca
+   * como `trigger` (no como enlace) para que su nombre no navegue; las
+   * únicas opciones seleccionables son las hijas del submenú.
    */
   const mainNavItems = computed<NavigationMenuItem[]>(() => {
     const legibles = permisosStore.pantallas.filter(p => p?.canRead && normalizePath(p.path))
@@ -83,14 +141,7 @@ export const useMenu = () => {
 
     const padres = potPadres
       .filter(p => !esHija.has(p.screenId))
-      .sort((a, b) => {
-        const rank = (to: string) => {
-          const i = MAIN_ORDER.indexOf(to)
-          return i === -1 ? 99 : i
-        }
-        return rank(normalizePath(a.path)) - rank(normalizePath(b.path))
-          || (a.screen ?? '').localeCompare(b.screen ?? '')
-      })
+      .sort(byScreenOrder)
 
     if (!padres.some(p => normalizePath(p.path) === CONFIG_ROOT)) {
       const hayHijasConfig = legibles.some((p) => {
@@ -116,8 +167,7 @@ export const useMenu = () => {
     return padres.map((padre) => {
       const padreTo = normalizePath(padre.path)
 
-      const hijas = (hijasDe.get(padre.screenId) ?? [])
-        .sort((a, b) => (a.screen ?? '').localeCompare(b.screen ?? ''))
+      const hijas = (hijasDe.get(padre.screenId) ?? []).sort(byScreenOrder)
 
       const enSeccion = route.path === padreTo || route.path.startsWith(`${padreTo}/`)
 
@@ -128,14 +178,15 @@ export const useMenu = () => {
       }
 
       if (hijas.length) {
-        // Sin `type: 'trigger'`: el padre conserva sus props de enlace y
-        // navega a su página al hacer clic; el chevron despliega las hijas.
-        // Se repite el padre como primer hijo para que su página también sea
-        // alcanzable desde el popover en modo colapsado.
+        // El módulo solo agrupa: `type: 'trigger'` lo vuelve un disparador
+        // del submenú (no un enlace), así que su nombre no navega. No se
+        // repite el padre entre las hijas para evitar la opción duplicada.
+        item.type = 'trigger'
         item.active = enSeccion
         item.defaultOpen = enSeccion
+        const home = MODULE_HOME[padreTo]
         item.children = [
-          { label: padre.screen ?? '', icon: normalizeIcon(padre.icon), to: padreTo },
+          ...(home ? [{ ...home, to: padreTo, exact: true }] : []),
           ...hijas.map(h => ({
             label: h.screen ?? '',
             icon: normalizeIcon(h.icon),
