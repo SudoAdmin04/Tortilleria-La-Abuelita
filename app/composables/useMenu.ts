@@ -4,7 +4,7 @@ import { usePermisosStore } from '~/stores/permisos.store'
 
 const CONFIG_ROOT = '/configuracion'
 const FALLBACK_ICON = 'i-lucide-layout-dashboard'
-const MAIN_ORDER = ['/finanzas', '/ordenes', '/inventario', '/reportes', '/configuracion', '/dashboard', '/transacciones', '/presupuestos', '/cuentas', '/ventas', '/compras', '/produccion', '/productos', '/insumos', '/proveedores', '/analiticas']
+const MAIN_ORDER = ['/dashboard', '/transacciones', '/deudas', '/finanzas', '/ordenes', '/inventario', '/reportes', '/configuracion', '/presupuestos', '/cuentas', '/ventas', '/compras', '/produccion', '/productos', '/insumos', '/proveedores', '/analiticas']
 
 function normalizePath(p: string | null | undefined): string {
   const s = (p ?? '').trim()
